@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=data-ai
+Comment=A data-ai application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/data-ai.exe %u
+Terminal=false
+Type=Application
+Icon=data-ai.exe
+Categories=Utility;
+StartupWMClass=data-ai.exe
+
+ 
