@@ -1,6 +1,16 @@
-# Welcome to Your New Wails3 Project!
+# Welcome to Data-AI Project!
 
-Congratulations on generating your Wails3 application! This README will guide you through the next steps to get your project up and running.
+Data-AI is a GUI project to do AI tasks, such as image classification, text generation, etc.
+Data-AI is developed using Wails3, a framework that allows you to build cross-platform desktop applications with Go and Web technologies.
+
+Dolphin icon is from:
+https://www.iconarchive.com/show/childrens-book-animals-icons-by-iconarchive/Dolphin-icon.html
+
+
+## License
+
+This software is under Mime license, We had copyright.
+
 
 ## Getting Started
 
@@ -18,6 +28,7 @@ Congratulations on generating your Wails3 application! This README will guide yo
 
    ```
    wails3 build
+   upx .\bin\data-ai.exe
    ```
 
    This will create a production-ready executable in the `build` directory.
