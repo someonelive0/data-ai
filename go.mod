@@ -8,6 +8,7 @@ require (
 	github.com/up-zero/gotool v0.0.0-20260523024851-bb65a4eb7e2b
 	github.com/wailsapp/wails/v3 v3.1.0
 	github.com/yalue/onnxruntime_go v1.38.0
+	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 )
 
 require (

@@ -2,11 +2,17 @@ package main
 
 import (
 	"embed"
-
+	"io"
 	"log"
+	"log/slog"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"gopkg.in/natefinch/lumberjack.v2"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -22,6 +28,8 @@ func init() {
 	// This is not required, but the binding generator will pick up registered events
 	// and provide a strongly typed JS/TS API for them.
 	application.RegisterEvent[string]("time")
+
+	Chdir2PrgPath()
 }
 
 // main function serves as the application's entry point. It initializes the application, creates a window,
@@ -37,8 +45,8 @@ func main() {
 	app := application.New(application.Options{
 		Name:        "data-ai",
 		Description: "A demo of using raw HTML & CSS",
-		Services: []application.Service{
-			application.NewService(&GreetService{}),
+		Services:    []application.Service{
+			// application.NewService(&GreetService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -46,7 +54,23 @@ func main() {
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
+		Windows: application.WindowsOptions{
+			// WebView2 browser flags (apply to ALL windows)
+			EnabledFeatures:       []string{"msWebView2EnableDraggableRegions"}, // EnabledFeatures - 要启用的 WebView2 功能标志
+			DisabledFeatures:      []string{"msExperimentalFeature"},            // 要禁用的 WebView2 功能标志
+			AdditionalBrowserArgs: []string{"--remote-debugging-port=9222"},     // Chromium 命令行参数
+
+			// Other Windows options
+			WndClass:                      "DataAIClass",
+			WebviewUserDataPath:           "", // Default: %APPDATA%\[BinaryName.exe]
+			WebviewBrowserPath:            "", // Default: system WebView2
+			DisableQuitOnLastWindowClosed: false,
+		},
+
+		LogLevel: slog.LevelDebug,
+		Logger:   InitLog(),
 	})
+	app.RegisterService(application.NewService(&GreetService{app: app}))
 
 	// Create a new window with the necessary options.
 	// 'Title' is the title of the window.
@@ -84,4 +108,41 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+const LOG_FILE = "data-ai.log"
+
+// InitLog 初始化并返回一个结构化日志记录器
+// 配置日志输出到文件和控制台，并设置日志轮转策略
+func InitLog() *slog.Logger {
+	// log_writer 配置日志文件写入器，使用 lumberjack 实现日志轮转
+	log_writer := &lumberjack.Logger{
+		Filename:   LOG_FILE, // 日志文件路径
+		LocalTime:  true,     // 使用本地时间作为日志时间戳
+		MaxSize:    10,       // Maximum file size (in MB) before log rotation
+		MaxAge:     60,       // Maximum number of days to retain old files
+		MaxBackups: 1,        // Maximum number of old files to retain
+		Compress:   false,
+	}
+
+	var log_opts *slog.HandlerOptions // = &slog.HandlerOptions{AddSource: true}
+	log_handler := slog.NewTextHandler(io.MultiWriter(log_writer, os.Stdout), log_opts)
+	logger := slog.New(log_handler)
+
+	return logger
+}
+
+func Chdir2PrgPath() (string, error) {
+	file, err := exec.LookPath(os.Args[0])
+	if err != nil {
+		return "", err
+	}
+	path, err := filepath.Abs(file)
+	if err != nil {
+		return "", err
+	}
+	index := strings.LastIndex(path, string(os.PathSeparator))
+	ret := path[:index]
+	os.Chdir(ret)
+	return ret, nil
 }
