@@ -3,7 +3,9 @@ module changeme
 go 1.26.0
 
 require (
+	github.com/asg017/sqlite-vec-go-bindings v0.1.6
 	github.com/getcharzp/go-ocr v0.0.0-20261109083256-9cd886d7dbb0
+	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/sugarme/tokenizer v0.3.0
 	github.com/up-zero/gotool v0.0.0-20260523024851-bb65a4eb7e2b
 	github.com/wailsapp/wails/v3 v3.1.0
